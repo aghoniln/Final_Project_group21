@@ -4,6 +4,8 @@
 
 > **專案定位核心公式**：  
 > `AI Agent (ReAct) + Domain Knowledge (WHO & AQI) + Data Analytics (GBDT/LSTM + Attribution) + Real-World Application`
+>
+> 🌐 **線上永久 Demo 網址**：[`https://aghoniln-final-project-group21-srcwebapp-qpognw.streamlit.app/`](https://aghoniln-final-project-group21-srcwebapp-qpognw.streamlit.app/)
 
 ---
 
@@ -53,8 +55,10 @@ streamlit run src/web/app.py
 
 ## Demo（系統展示與實例輸出）
 
-### A. Streamlit 互動式儀表板
-啟動 `streamlit run src/web/app.py` 後，於瀏覽器開啟 `http://localhost:8501`：
+### A. 線上永久 Web Demo（Streamlit Community Cloud）
+- 🌐 **公開展示網址**：[`https://aghoniln-final-project-group21-srcwebapp-qpognw.streamlit.app/`](https://aghoniln-final-project-group21-srcwebapp-qpognw.streamlit.app/)
+
+或於本機啟動 `streamlit run src/web/app.py` 後，於瀏覽器開啟 `http://localhost:8501`：
 1. **左側邊欄**：切換個人健康檔案（如 `林先生（氣喘跑者）`、`陳奶奶（長者）`、`張小姐（孕婦）`、`王同學（一般成人）`），系統自動套用 WHO 2021 嚴格標準或台灣 AQI 標準。
 2. **主畫面提問區**：輸入自然語言問題（例如：「我有慢性氣喘，明天早上 7 點想去大安森林公園跑步，可以嗎？」），即時顯示：
    - 目標地點、PM2.5 濃度、活動加權暴露劑量與風險等級
