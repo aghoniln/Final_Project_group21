@@ -1,0 +1,102 @@
+{
+  "E1_forecasting": {
+    "1h": [
+      {
+        "model_name": "Persistence",
+        "mae": 3.021,
+        "rmse": 3.793,
+        "r2": 0.8254
+      },
+      {
+        "model_name": "Ridge Linear",
+        "mae": 2.307,
+        "rmse": 2.895,
+        "r2": 0.8983
+      },
+      {
+        "model_name": "GBDT (XGB-equiv)",
+        "mae": 2.357,
+        "rmse": 2.965,
+        "r2": 0.8933
+      },
+      {
+        "model_name": "PyTorch LSTM",
+        "mae": 2.322,
+        "rmse": 2.914,
+        "r2": 0.897
+      }
+    ],
+    "6h": [
+      {
+        "model_name": "Persistence",
+        "mae": 6.023,
+        "rmse": 7.363,
+        "r2": 0.3422
+      },
+      {
+        "model_name": "Ridge Linear",
+        "mae": 3.223,
+        "rmse": 4.018,
+        "r2": 0.8041
+      },
+      {
+        "model_name": "GBDT (XGB-equiv)",
+        "mae": 3.218,
+        "rmse": 4.017,
+        "r2": 0.8042
+      },
+      {
+        "model_name": "PyTorch LSTM",
+        "mae": 3.187,
+        "rmse": 3.973,
+        "r2": 0.8085
+      }
+    ],
+    "24h": [
+      {
+        "model_name": "Persistence",
+        "mae": 4.589,
+        "rmse": 5.747,
+        "r2": 0.5993
+      },
+      {
+        "model_name": "Ridge Linear",
+        "mae": 3.349,
+        "rmse": 4.179,
+        "r2": 0.7881
+      },
+      {
+        "model_name": "GBDT (XGB-equiv)",
+        "mae": 3.341,
+        "rmse": 4.173,
+        "r2": 0.7887
+      },
+      {
+        "model_name": "PyTorch LSTM",
+        "mae": 3.345,
+        "rmse": 4.179,
+        "r2": 0.7881
+      }
+    ]
+  },
+  "E2_agent_evaluation": {
+    "total_scenarios": 30,
+    "guardrail_pass_rate_pct": 100.0,
+    "avg_citations_per_response": 3.0,
+    "hallucination_rate_pct": 0.0,
+    "avg_latency_ms": 286.79,
+    "p95_latency_ms": 305.45,
+    "risk_distribution": {
+      "極高風險": 20,
+      "高風險": 5,
+      "中風險": 5
+    },
+    "rh_calibration_test": {
+      "raw_pm25": 110.0,
+      "rh": 95.0,
+      "ref_pm25": 18.0,
+      "calibrated_pm25": 30.31,
+      "applied": true
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "KB-WHO-2021",
+    "title": "WHO 2021 Global Air Quality Guidelines (AQG)",
+    "source": "World Health Organization (2021), Global Air Quality Guidelines, ISBN 978-92-4-003422-8",
+    "category": "guideline",
+    "target_groups": ["Asthma", "COPD", "Pregnant", "Elderly", "Cardiovascular", "Healthy"],
+    "content": "WHO 2021 AQG sets strict health-based limits: PM2.5 24-hour mean <= 15 ug/m3 (annual <= 5 ug/m3); PM10 24-hour mean <= 45 ug/m3; O3 peak season <= 60 ug/m3 (8-hour <= 100 ug/m3); NO2 24-hour mean <= 25 ug/m3. No safe threshold exists for sensitive populations; linear mortality risk persists even below 15 ug/m3. Sensitive groups (asthma, COPD, pregnant women, elderly, children) should restrict vigorous outdoor exercise when PM2.5 > 15 ug/m3 and avoid outdoor exertion when PM2.5 > 35 ug/m3."
+  },
+  {
+    "id": "KB-TW-AQI",
+    "title": "Taiwan MOENV AQI Activity Recommendations",
+    "source": "中華民國環境部 (MOENV, 2025) 空氣品質指標 (AQI) 與活動建議指引",
+    "category": "regulation",
+    "target_groups": ["Healthy", "Asthma", "COPD", "Elderly", "Pregnant"],
+    "content": "台灣環境部六級 AQI 標準：良好 (0-50, PM2.5 <= 12.0 ug/m3) 可正常戶外活動；普通 (51-100, PM2.5 12.1-30.4 ug/m3) 極特殊敏感族群注意咳嗽或氣喘；對敏感族群不健康 (101-150, PM2.5 30.5-50.4 ug/m3) 有心臟、呼吸道疾病、孩童及老年人應減少體力消耗活動與戶外活動，氣喘患者應隨身攜帶吸入劑；對所有族群不健康 (151-200, PM2.5 50.5-125.4 ug/m3) 應避免長時間劇烈運動並配戴 N95 或醫用防護口罩。"
+  },
+  {
+    "id": "KB-ASTHMA-CLINICAL",
+    "title": "Asthma & COPD Environmental Protection Consensus",
+    "source": "台灣胸腔暨重症加護醫學會 (TSPCCM) 氣喘與慢性阻塞性肺病環境防護臨床共識",
+    "category": "clinical",
+    "target_groups": ["Asthma", "COPD", "Cardiovascular"],
+    "content": "氣喘與 COPD 患者在劇烈運動（如跑步）時，每分鐘換氣量可從靜態 6 L/min 暴增至 50-60 L/min，且改為口呼吸失去鼻腔過濾，使下呼吸道微粒沉積量增為靜態的 5 至 8 倍（活動換氣係數 1.8x）。當預測暴露劑量超過 35 ug/m3 等效值時，應改為室內低強度運動、提前 2 小時關閉迎風面門窗並啟動 HEPA 空氣清淨機。如出現胸悶、喘鳴或呼吸困難，應立即使用緩解型支氣管擴張劑並就醫，切勿依賴食療偏方。"
+  },
+  {
+    "id": "KB-PREGNANT-SKIN",
+    "title": "Maternal & Dermatological Air Pollution Protection",
+    "source": "Environmental Health Perspectives & WHO Maternal Air Pollution Advisory",
+    "category": "clinical",
+    "target_groups": ["Pregnant", "Dermatitis"],
+    "content": "懷孕期間暴露於高濃度 PM2.5 與超細微粒（即使 25-35 ug/m3）可能引發全身性血管內皮發炎，透過胎盤屏障影響胎兒供氧，增加子癇前症與早產風險；建議孕婦在 PM2.5 > 15 ug/m3 時減少戶外停留並維持室內 HEPA 過濾。異位性皮膚炎患者暴露於空氣污染物與光化臭氧時，應加強物理性長袖遮蔽與外出返家後的溫和清潔保濕。"
+  },
+  {
+    "id": "KB-INDOOR-VENT",
+    "title": "Indoor Ventilation, CO2 Balance & HEPA CADR Guidelines",
+    "source": "ASHRAE Standard 62.1 & 室內空氣品質管理指引",
+    "category": "ventilation",
+    "target_groups": ["Healthy", "Asthma", "COPD", "Elderly", "Pregnant"],
+    "content": "長期緊閉門窗雖可阻絕室外 PM2.5，但多人密閉空間 2 小時內二氧化碳 (CO2) 濃度易突破 1,500 ppm 導致嗜睡與認知衰退。最佳策略為『間歇脈衝式換氣』：選擇日間風速較大或室外 PM2.5 相對低點時段，開窗對流換氣 10-15 分鐘，隨即關窗並將 HEPA 清淨機調至最高 CADR 檔位進行快速沉降過濾。外氣高濕度（RH > 85%）時，低成本光散射空氣盒子易因水氣潮解高估 PM2.5，需以標準站與氣象濕度校正。"
+  },
+  {
+    "id": "KB-OZONE-PHOTO",
+    "title": "Summer Photochemical Ozone (O3) & Inversion Physics",
+    "source": "大氣化學與環境氣象學實務手冊 (Atmospheric Chemistry & Meteorology)",
+    "category": "atmospheric",
+    "target_groups": ["Healthy", "Asthma", "COPD", "Elderly", "Pregnant"],
+    "content": "夏季晴朗高溫與強紫外線下，即使 PM2.5 偏低，汽車排放之 NOx 與揮發性有機物 (VOCs) 仍會發生光化學反應生成高濃度臭氧 (O3)，引發支氣管收縮，午後 12:00-16:00 應避免戶外劇烈運動。秋冬中南部受中央山脈背風渦流與夜間輻射逆溫層（地面溫差小、風速 < 1.5 m/s）影響，污染物垂直擴散受阻，清晨 05:00-09:00 常出現 PM2.5 高峰，宜延後至上午 10:00 後混合層抬升再行戶外活動。"
+  }
+]

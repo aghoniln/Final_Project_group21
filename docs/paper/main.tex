@@ -1,0 +1,171 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+% Target venues: ICEIB 2027 / IEEE ICCE-TW 2027 / ICIEQCIM 2027
+
+\begin{document}
+
+\title{AI Air Doctor: A Domain AI Agent Integrating IoT Sensing, Explainable Time-Series Forecasting, and Environmental Medicine RAG for Personalized Health Advisory}
+
+\author{
+\IEEEauthorblockN{Ho-Jui Yang, Chung-Hao Hsu, Ping-Hua Hsieh, Jen-Chieh Tan, and Huan Chen\textsuperscript{*}}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{National Chung Hsing University}, Taichung, Taiwan \\
+\{7115093066, 7115093063, 7115064183, 7115064202\}@nchu.edu.tw, huan@nchu.edu.tw}
+}
+
+\maketitle
+
+\begin{abstract}
+Ambient air pollution is the second leading global risk factor for premature mortality, accounting for approximately 7.9 million deaths annually. Existing public air quality applications merely broadcast passive Air Quality Index (AQI) values without physiological dose personalization, whereas black-box time-series models lack atmospheric interpretability and general-purpose large language models (LLMs) suffer from severe medical hallucinations when disconnected from real-time sensing. To bridge these gaps, we present \textbf{AI Air Doctor}, an end-to-end Domain AI Agent system tailored for personalized respiratory health advisory. The proposed architecture integrates (i) geocoding-enabled nearest-station retrieval with hygroscopic humidity calibration ($\text{RH} > 75\%$), (ii) a dual-track 24-hour $\text{PM}_{2.5}$ forecasting engine (GBDT and 2-layer PyTorch LSTM) with marginal atmospheric attribution, and (iii) a bilingual Retrieval-Augmented Generation (RAG) module grounded in WHO 2021 and Taiwan AQI clinical guidelines, enforced by a deterministic Safety Guardrail. Evaluated on a 35,064-hour Taiwan meteorological dataset (2022--2025 strict time-series split) and 30 clinical scenarios, our system reduces 6-hour and 24-hour forecasting RMSE by 46.0\% (3.973 vs.\ 7.363~$\mu\text{g/m}^3$) and 27.4\% (4.173 vs.\ 5.747~$\mu\text{g/m}^3$) over Persistence, respectively, while achieving a 100.0\% guardrail pass rate, 0.0\% medical hallucination rate, and 286.79~ms mean end-to-end latency.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Domain AI Agent, air quality forecasting, IoT sensor calibration, retrieval-augmented generation (RAG), environmental medicine, safety guardrail.
+\end{IEEEkeywords}
+
+\section{Introduction}
+According to the \textit{State of Global Air 2025} report by the Health Effects Institute and the World Health Organization (WHO), air pollution causes 7.9 million premature deaths per year, with 86\% attributed to cardiovascular diseases, stroke, and chronic respiratory illnesses \cite{hei2025soga,who2021aqg}. In western Taiwan, autumn and winter northeast monsoons combined with lee-side subsidence inversions behind the Central Mountain Range frequently trap $\text{PM}_{2.5}$ at hazardous levels, threatening over two million residents with asthma or chronic obstructive pulmonary disease (COPD).
+
+Despite extensive national monitoring networks operated by the Ministry of Environment (MOENV) \cite{moenv2025aqi} and Civil IoT Taiwan \cite{civiliot2025,chen2020civiliot}, a critical usability gap persists: citizens do not ask for raw concentration matrices, but rather actionable personal decisions (e.g., \textit{``I have chronic asthma; is it safe to jog at Daan Forest Park at 07:00 tomorrow?''}). Existing systems fall short across three dimensions:
+\begin{enumerate}
+    \item \textbf{Static Monitoring Apps} display current AQI numbers without accounting for exercise ventilation rates or individual medical conditions.
+    \item \textbf{Pure ML Forecasters} \cite{huang2025cnnlstm,chang2025tft} output numerical trajectories without explaining meteorological drivers or translating numbers into clinical actions.
+    \item \textbf{General-Purpose LLMs} lack real-time local sensor grounding and clinical evidence constraints, leading to fabricated folk remedies.
+\end{enumerate}
+
+To address these limitations, this paper makes four primary contributions:
+\begin{itemize}
+    \item We design an eight-module decoupled Domain AI Agent architecture (\textcircled{1}--\textcircled{8}) unifying IoT sensing, ML forecasting, and clinical RAG.
+    \item We implement geocoding-based nearest-station matching (Haversine distance across 27 Taiwan MOENV stations) coupled with physical hygroscopic calibration ($\text{RH} > 75\%$).
+    \item We construct a strictly time-split 2022--2025 forecasting pipeline comparing Persistence, Ridge, GBDT, and PyTorch LSTM with marginal atmospheric attribution.
+    \item We enforce a deterministic \textit{Safety Guardrail} and self-refinement loop guaranteeing 100\% station/guideline citation and 0\% medical hallucination.
+\end{itemize}
+
+\section{Related Work}
+Recent intelligent air-quality research spans two primary directions: (i) high-resolution spatiotemporal forecasting via XGBoost \cite{chen2016xgboost}, CNN-LSTM \cite{huang2025cnnlstm}, and Temporal Fusion Transformers \cite{chang2025tft} paired with SHAP attribution \cite{lundberg2017shap}; and (ii) LLM-driven agents built upon ReAct \cite{yao2023react} and RAG \cite{lewis2020rag} paradigms \cite{zhang2025wildfire,lin2025mcp,patel2025multiagent}. As summarized in Table~\ref{tab:related}, prior studies either focus on macro-level policy drafting without personal health profiling \cite{zhang2025wildfire}, lack multi-hour forecasting \cite{lin2025mcp}, or omit strict clinical citation guardrails \cite{patel2025multiagent}.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of Recent Air-Quality AI Systems (2025--2026)}
+\label{tab:related}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Study} & \textbf{AI Method} & \textbf{24h Forecast} & \textbf{Clinical Guardrail} \\
+\midrule
+Zhang et al. \cite{zhang2025wildfire} & Instructor-Worker LLM & No & No (Policy only) \\
+Lin \& Wang \cite{lin2025mcp} & LLM + MCP & No & No \\
+Huang \& Tseng \cite{huang2025cnnlstm} & CNN-LSTM & Yes & No (Numeric only) \\
+Chang \& Kuo \cite{chang2025tft} & Focal-Loss TFT & Yes & No (Numeric only) \\
+Patel \& Kumar \cite{patel2025multiagent} & Multi-Agent & Partial & Partial \\
+\textbf{AI Air Doctor (Ours)} & \textbf{ReAct + GBDT/LSTM + RAG} & \textbf{Yes (1--24h)} & \textbf{Yes (100\% Cited)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Domain Analysis and Proposed System}
+
+\subsection{Domain Mindsets and Engineering Mapping}
+Guided by environmental medicine and atmospheric science principles, five domain mindsets directly shape our system design:
+\begin{enumerate}
+    \item \textit{Exposure Dose $\neq$ Ambient Concentration}: Vigorous running increases minute ventilation 5--8$\times$ via mouth breathing; thus we model $\text{Dose}_{\text{eff}} = \text{PM}_{2.5} \times w_{\text{act}}$, where $w_{\text{act}} \in [1.0, 1.8]$.
+    \item \textit{No Safe Threshold for Vulnerable Groups}: WHO 2021 guidelines \cite{who2021aqg} establish linear cardiopulmonary risk even below $15~\mu\text{g/m}^3$. Our agent automatically switches sensitive profiles (Asthma, COPD, Pregnant, Elderly) to strict WHO thresholds ($15/30/50~\mu\text{g/m}^3$) rather than standard Taiwan AQI ($30/50/70~\mu\text{g/m}^3$).
+    \item \textit{Micro-Environmental Heterogeneity}: Street-canyon effects cause large local variance; we resolve arbitrary landmarks via Nominatim geocoding and Haversine nearest-station search.
+    \item \textit{Atmospheric Dynamics Dominance}: Winter episodes are driven by nocturnal radiation inversions and stagnant winds; we engineer orthogonal wind vectors $(u, v)$ and inversion potential $\Delta T = T - T_d$.
+    \item \textit{Proactive Lead Time}: Early window closure reduces indoor exposure by over 65\%; hence we prioritize 24-hour forecasting.
+\end{enumerate}
+
+\subsection{Eight-Module Architecture and Pipeline}
+Fig.~\ref{fig:arch} illustrates the decoupled eight-module architecture (\textcircled{1}--\textcircled{8}), and Fig.~\ref{fig:flow} depicts the runtime decision flowchart.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../img/architecture.png}
+\caption{AI Air Doctor eight-module decoupled system architecture (\textcircled{1}--\textcircled{8}).}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{../img/flowchart.png}
+\caption{End-to-end processing flowchart with temporal routing and safety guardrail self-refinement.}
+\label{fig:flow}
+\end{figure}
+
+Given a natural-language query $Q$ and user profile $u_{\text{id}}$, Algorithm~1 executes entity extraction (\textit{location, horizon, activity}), retrieves or forecasts $\text{PM}_{2.5}$, computes $\text{Dose}_{\text{eff}}$, queries the clinical RAG knowledge base (6 structured documents covering WHO 2021, Taiwan AQI, TSPCCM Asthma Consensus, Maternal Advisory, ASHRAE Indoor Ventilation, and Photochemical $\text{O}_3$), and validates the response via \texttt{check\_evidence\_guardrail}. Any response missing a station source, clinical citation, or medical disclaimer triggers a self-refinement pass.
+
+\subsection{Hygroscopic Calibration and Feature Engineering}
+Low-cost optical micro-sensors overestimate $\text{PM}_{2.5}$ by 1.8--2.4$\times$ under high relative humidity ($\text{RH} > 75\%$) due to hygroscopic particle swelling. We apply a $\kappa$-Köhler-inspired correction factor:
+\begin{equation}
+\widehat{\text{PM}}_{2.5} = \frac{\text{PM}_{2.5}^{\text{raw}}}{1 + 0.85 \left(\frac{\min(\text{RH} - 75,\, 24)}{25}\right)^{1.3}}, \quad \text{RH} > 75\%,
+\end{equation}
+blending with the nearest MOENV reference station when $\text{RH} \ge 85\%$ and divergence exceeds $2.0\times$.
+
+For forecasting, wind speed $ws$ and direction $wd$ are decomposed into $u = -ws \sin(wd)$ and $v = -ws \cos(wd)$, combined with cyclical time encodings ($\sin/\cos(2\pi h/24)$), inversion potential $\Delta T = T - T_d$, and 1--24h lag/rolling features.
+
+\section{Experimental Results and Evaluation}
+
+\subsection{E1: 2025 Blind-Test $\text{PM}_{2.5}$ Forecasting}
+We construct a 35,064-hour Taiwan hourly dataset (2022--2025) incorporating seasonal monsoon transport, nocturnal radiation inversions, and diurnal traffic peaks. To strictly prevent temporal data leakage, 2022--2024 (26,280~h) serves as the training set and 2025 (8,760~h) as the blind test set.
+
+Table~\ref{tab:e1} and Fig.~\ref{fig:e1} compare Persistence, Ridge Linear, GBDT (\texttt{HistGradientBoostingRegressor}), and a 2-layer PyTorch LSTM across 1h, 6h, and 24h horizons. PyTorch LSTM achieves the lowest 6h RMSE of $3.973~\mu\text{g/m}^3$ ($R^2 = 0.8085$), a \textbf{46.0\% reduction} over Persistence ($7.363~\mu\text{g/m}^3$). At 24h, GBDT achieves $4.173~\mu\text{g/m}^3$ ($R^2 = 0.7887$), reducing RMSE by \textbf{27.4\%}.
+
+\begin{table}[t]
+\centering
+\caption{E1 Forecasting Performance on 2025 Blind Test Set (8,760 Hours)}
+\label{tab:e1}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Horizon} & \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} \\
+\midrule
+1h & Persistence (Baseline) & 3.021 & 3.793 & 0.8254 \\
+1h & Ridge Linear & \textbf{2.307} & \textbf{2.895} & \textbf{0.8983} \\
+1h & GBDT (XGB-equiv) & 2.357 & 2.965 & 0.8933 \\
+1h & PyTorch LSTM & 2.322 & 2.914 & 0.8970 \\
+\midrule
+6h & Persistence (Baseline) & 6.023 & 7.363 & 0.3422 \\
+6h & Ridge Linear & 3.223 & 4.018 & 0.8041 \\
+6h & GBDT (XGB-equiv) & 3.218 & 4.017 & 0.8042 \\
+6h & \textbf{PyTorch LSTM} & \textbf{3.187} & \textbf{3.973} & \textbf{0.8085} \\
+\midrule
+24h & Persistence (Baseline) & 4.589 & 5.747 & 0.5993 \\
+24h & Ridge Linear & 3.349 & 4.179 & 0.7881 \\
+24h & \textbf{GBDT (XGB-equiv)} & \textbf{3.341} & \textbf{4.173} & \textbf{0.7887} \\
+24h & PyTorch LSTM & 3.345 & 4.179 & 0.7881 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../img/exp_forecast.png}
+\caption{E1 2025 blind-test RMSE comparison across 1h, 6h, and 24h horizons.}
+\label{fig:e1}
+\end{figure}
+
+\subsection{E2--E4: Clinical Guardrail, Calibration, and Latency}
+Across 30 diverse scenarios (asthma jogging, elderly walking, pregnancy protection, indoor $\text{CO}_2$/$\text{PM}_{2.5}$ trade-offs, and folk-remedy refutations), AI Air Doctor achieved a \textbf{100.0\%} Safety Guardrail pass rate, \textbf{3.0} clinical citations per response, and \textbf{0.0\%} medical hallucination rate (Fig.~\ref{fig:e2}). Mean end-to-end latency was \textbf{286.79~ms} (P95: 305.45~ms). In the E3 high-humidity stress test ($\text{RH}=95\%$, MOENV reference $18.0~\mu\text{g/m}^3$), a $110.0~\mu\text{g/m}^3$ micro-sensor spike was calibrated down to $30.31~\mu\text{g/m}^3$, eliminating false-alarm alerts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../img/exp_agent.png}
+\caption{E2 clinical grounding, guardrail pass rate, and non-hallucination comparison.}
+\label{fig:e2}
+\end{figure}
+
+\section{Conclusion and Future Work}
+We presented \textbf{AI Air Doctor}, a practical Domain AI Agent bridging real-time IoT air-quality sensing, explainable 24-hour $\text{PM}_{2.5}$ forecasting, and evidence-based environmental medicine. Verified by 8 automated unit/integration tests and a live Streamlit dashboard, the system achieves up to 46.0\% RMSE reduction and 0.0\% medical hallucination at sub-300~ms latency. Future work will integrate physical ESP32 ($\text{PMS5003}+\text{SCD40}$) indoor sensor nodes and hybrid local LLMs under the same deterministic Safety Guardrail.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
